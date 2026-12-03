@@ -44,7 +44,7 @@ Show me the following, then wait for my approval:
 ## Keep the logs updated
 - **When:** at the end of each section of work, and whenever a mistake teaches us something, remind me and draft the entry.
 - **Approval:** show me the draft before saving it.
-- **`progress/progress-log.md`:** what I learned, grouped by part (Part A, Part B...) and then by topic. Include key ideas and how data flows, as well as commands.
-- **`failure-log.md`:** numbered entries with the date, what happened and the lesson.
+- **`progress-and-failure-log/progress-log.md`:** what I learned, grouped by part (Part A, Part B...) and then by topic. Include key ideas and how data flows, as well as commands.
+- **`progress-and-failure-log/failure-log.md`:** numbered entries with the date, what happened and the lesson.
 - **Style:** concise cheat notes, one line per point where possible. No repeats.
 - **Honesty:** only log what we actually did or learned. Never log secrets.

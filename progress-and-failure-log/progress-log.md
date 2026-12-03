@@ -35,3 +35,15 @@
 - `code .` — open current folder in VS Code
 - Ctrl+Shift+V — preview Markdown
 - View → Terminal — open terminal inside VS Code
+
+## Part B — Working with Claude Code
+
+### Claude Code basics
+- `! <command>` — run a command myself inside Claude Code
+- `CLAUDE.md` — standing instructions Claude reads at the start of each session
+- Be specific: say what I want in a file, or that I want it empty
+
+### How a file reaches GitHub
+- Saved file → staged (`git add`) → committed (`git commit`) → GitHub (`git push`)
+- A commit stays on my computer until I push it
+- Missing on GitHub? Check the commit first, then the push
