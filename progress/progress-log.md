@@ -1,0 +1,37 @@
+# Progress Log
+
+## Part A — Terminal, Git & GitHub Setup
+
+### Terminal basics
+- `cd <folder>` — move into a folder
+- `cd ..` — go back one level
+- `cd ~` — go to home folder
+- `ls` — list files
+- `ls -Force` — list files including hidden ones
+- `pwd` — print where you are right now
+- `mkdir <name>` — create a folder
+- `New-Item <name>` — create a file
+
+### Git setup
+- `git config --global user.name "Name"` — set your identity
+- `git config --global user.email "email"` — set your email
+- `git init` — turn a folder into a Git repo (creates `.git/`)
+- `git remote add origin <url>` — connect local repo to GitHub
+
+### Git rhythm (every change)
+1. Edit and save (Ctrl+S)
+2. `git status` — see what changed
+3. `git add <file>` — stage it
+4. `git status` — confirm it's staged
+5. `git commit -m "message"` — snapshot it (quotes needed)
+6. `git push` — send to GitHub
+
+### .gitignore
+- A file listing what Git should never track
+- Must be saved to disk before Git reads it
+- Won't work on files already tracked
+
+### VS Code
+- `code .` — open current folder in VS Code
+- Ctrl+Shift+V — preview Markdown
+- View → Terminal — open terminal inside VS Code
