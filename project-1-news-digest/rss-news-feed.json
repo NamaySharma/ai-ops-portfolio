@@ -1,0 +1,284 @@
+{
+  "name": "RSS News Feed",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "facfe1d4-ed5f-4e20-9254-2dbbfa834979",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "url": "https://techcrunch.com/feed/",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "e71196d9-7f46-4f06-a178-cdf002901a5a",
+      "name": "GetNewsArticles"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.xml",
+      "typeVersion": 1,
+      "position": [
+        448,
+        0
+      ],
+      "id": "bf13585c-d369-4574-9e8c-9fa728116697",
+      "name": "ConvertToJSON"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "rss.channel.item",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1.1,
+      "position": [
+        672,
+        0
+      ],
+      "id": "3f29b77e-d2c2-4f8a-89f4-201436271c57",
+      "name": "SplitRSS"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "3c58aa5f-7922-4f31-8cbf-d0b452308967",
+              "name": "title",
+              "value": "={{ $json.title }}",
+              "type": "string"
+            },
+            {
+              "id": "99605c60-b5a4-4415-84b4-2cdf546eb176",
+              "name": "link",
+              "value": "={{ $json.link }}",
+              "type": "string"
+            },
+            {
+              "id": "87c50888-1f86-4c2f-858e-85cb1f3ca805",
+              "name": "description",
+              "value": "={{ $json.description }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        896,
+        0
+      ],
+      "id": "692835dd-111d-4997-b7b7-1d66be29f9fe",
+      "name": "GetOnlyTitle+Description+Link"
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "destinationFieldName": "articles_summary",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        1120,
+        0
+      ],
+      "id": "f9325456-ebd1-4cc0-ab79-744cd1ea2858",
+      "name": "CombineIntoArray"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatMistralCloud",
+      "typeVersion": 1,
+      "position": [
+        1416,
+        232
+      ],
+      "id": "b06b4c94-c6a5-49a9-b161-8b324b8c62ff",
+      "name": "Mistral Cloud Chat Model",
+      "credentials": {
+        "mistralCloudApi": {
+          "id": "9sS1ZEMni9CI2L0D",
+          "name": "Mistral Cloud account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are given a list of news articles. It is in the form of an array called articles_summary. You need to go in and look at the \"title\" + \"description\" fields. Write a short morning digest — group related stories, highlight what matters, and skip the filler. For each story worth mentioning, include the link. Keep it under 300 words.\n\n\nArticles:\n{{ JSON.stringify($json.articles_summary) }}",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        1344,
+        0
+      ],
+      "id": "95dc4c44-2dc4-401a-bbab-970aaa941119",
+      "name": "MakingTheDigest"
+    },
+    {
+      "parameters": {
+        "fromEmail": "ThingsWillWorkOut@email.com",
+        "toEmail": "your-email@example.com",
+        "subject": "Tech Digest for the Day",
+        "html": "={{ $json.text }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1696,
+        0
+      ],
+      "id": "1a65e81d-f773-4911-add0-0d94cb64dea8",
+      "name": "Send an Email",
+      "webhookId": "e677f8f2-914b-4796-8b29-3951127d8259",
+      "credentials": {
+        "smtp": {
+          "id": "twmeXL1ewvyL4miV",
+          "name": "SMTP account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "GetNewsArticles",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GetNewsArticles": {
+      "main": [
+        [
+          {
+            "node": "ConvertToJSON",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ConvertToJSON": {
+      "main": [
+        [
+          {
+            "node": "SplitRSS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SplitRSS": {
+      "main": [
+        [
+          {
+            "node": "GetOnlyTitle+Description+Link",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GetOnlyTitle+Description+Link": {
+      "main": [
+        [
+          {
+            "node": "CombineIntoArray",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mistral Cloud Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "MakingTheDigest",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CombineIntoArray": {
+      "main": [
+        [
+          {
+            "node": "MakingTheDigest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MakingTheDigest": {
+      "main": [
+        [
+          {
+            "node": "Send an Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "4cf08894-1b22-4d18-87df-32441960e6b1",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "1dc669b4f7fecbf3bf51605a1a8d13834cd0024c3ef67ffc1ca0b4398ed05cad"
+  },
+  "nodeGroups": [],
+  "id": "hma6O1qnQiVhUk5M",
+  "tags": [
+    {
+      "name": "ai-ops-portfolio",
+      "id": "KH0z5XnGOexLyKaE",
+      "updatedAt": "2026-12-08T12:02:56.324Z",
+      "createdAt": "2026-12-08T12:02:56.324Z"
+    }
+  ]
+}

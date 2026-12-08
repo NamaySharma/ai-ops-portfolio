@@ -47,3 +47,21 @@
 - Saved file → staged (`git add`) → committed (`git commit`) → GitHub (`git push`)
 - A commit stays on my computer until I push it
 - Missing on GitHub? Check the commit first, then the push
+
+## Part C — Project 1: Daily News Digest
+
+### Data sources and parsing
+- RSS feed = public URL with latest articles, no API key needed
+- XML node converts RSS to JSON
+- Split Out breaks the nested article array into individual items (path: `rss.channel.item`)
+
+### Shaping and combining
+- Set node keeps only the fields you need (title, description, link)
+- Aggregate combines items back into one array
+- `JSON.stringify()` turns an array into readable text inside an expression
+
+### Email
+- Gmail SMTP needs an App Password (myaccount.google.com → Security → App Passwords), not your normal password
+
+### Constraints
+- Self-hosted n8n only runs while Docker and the laptop are on

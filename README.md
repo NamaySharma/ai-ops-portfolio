@@ -20,7 +20,7 @@ Each project starts from a real business problem, and its README covers:
 | # | Project | Status |
 |---|---|---|
 | 0 | Environment Setup | Done |
-| 1 | Daily news digest with AI summary | Planned |
+| 1 | [Daily news digest with AI summary](project-1-news-digest/README.md) | Done |
 | 2 | Job tracker with AI scoring | Planned |
 | 3 | Supplier invoice triage | Planned |
 | 4 | Knowledge assistant, built 3 ways | Planned |
