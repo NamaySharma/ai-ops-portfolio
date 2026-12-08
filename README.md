@@ -30,6 +30,6 @@ Each project starts from a real business problem, and its README covers:
 ## Tools
 
 - n8n (self-hosted, Docker)
-- Claude API
+- Mistral API
 - Claude Code
 - Git + GitHub

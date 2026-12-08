@@ -31,7 +31,7 @@ An n8n workflow runs on a schedule, fetches the latest articles from TechCrunch'
 (To be added)
 
 ## Workflow screenshot
-(To be added)
+![n8n workflow for the daily news digest](workflow.png)
 
 ## Files
 - `rss-news-feed.json` — the n8n workflow export. Import it into n8n to use it. Credentials are not included; add your own Mistral and SMTP credentials in n8n.
