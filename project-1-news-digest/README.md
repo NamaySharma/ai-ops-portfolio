@@ -28,9 +28,6 @@ An n8n workflow runs on a schedule, fetches the latest articles from TechCrunch'
 - No API keys in this repo
 
 ## Architecture diagram
-(To be added)
-
-## Workflow screenshot
 ![n8n workflow for the daily news digest](workflow.png)
 
 ## Files
