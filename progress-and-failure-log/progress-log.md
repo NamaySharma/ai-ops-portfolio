@@ -65,3 +65,20 @@
 
 ### Constraints
 - Self-hosted n8n only runs while Docker and the laptop are on
+
+## Part D — Project 2: Job Tracker with AI Scoring
+
+### Finding a data source
+- Found WTTJ's public jobs API via the DevTools Network tab (Fetch/XHR filter)
+
+### Memory and duplicates
+- Data Table = memory between runs; dedup on a stable unique ID
+- Filter vs If: Filter when you only need the items that pass
+
+### Expressions and nodes
+- Always Output Data keeps the chain going when a node returns nothing
+- Execute Once stops a node from running once per incoming item
+- `.all().map().includes()` checks whether a value is in another node's list
+
+### AI output
+- Structured Output Parser gives reliable JSON from the LLM

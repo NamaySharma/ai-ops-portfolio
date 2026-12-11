@@ -1,0 +1,470 @@
+{
+  "name": "job-retrieval-scoring-workflow",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        64
+      ],
+      "id": "2ba99e35-71b9-4ffc-ac5f-3bb790e87bd6",
+      "name": "Start_Workflow"
+    },
+    {
+      "parameters": {
+        "url": "https://api.welcometothejungle.com/api/v3/public/jobs?experience_level%5B%5D=one_to_three&experience_level%5B%5D=zero_to_one&include_empty_salary=true&job_title=AI+Operations,+Product+Owner,+Product+Manager,+Deployment+Strategist&locations=%5B%7B%22city%22:%22Paris%22,%22country%22:%22France%22,%22country_code%22:%22FR%22,%22district%22:%22Paris%22,%22label%22:%22Paris,+Paris,+%C3%8Ele-de-France,+France%22,%22latitude%22:48.85341,%22longitude%22:2.3488,%22state%22:%22%C3%8Ele-de-France%22%7D,%7B%22country%22:%22France%22,%22country_code%22:%22FR%22,%22label%22:%22%C3%8Ele-de-France,+France%22,%22latitude%22:48.7,%22longitude%22:2.5,%22state%22:%22%C3%8Ele-de-France%22%7D%5D&page=1&query_id=623fe59f-3a6c-42e1-91fd-fe40765e0d38",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        448,
+        64
+      ],
+      "id": "354feafa-5aac-4596-a3bd-a4119c3d5a70",
+      "name": "Get_Jobs_WTTJ",
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "52CUKpje06EH5PJV",
+          "mode": "list",
+          "cachedResultName": "jobs_scraped",
+          "cachedResultUrl": "/projects/1FanCHtft8qeWeEp/datatables/52CUKpje06EH5PJV"
+        },
+        "returnAll": true
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        224,
+        64
+      ],
+      "id": "eecebd3a-3d9d-4531-a1d0-b215e9c44824",
+      "name": "Get_Seen_Jobs",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "data",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1.1,
+      "position": [
+        672,
+        64
+      ],
+      "id": "403e8672-f691-46e9-aa69-04c242c0ec3d",
+      "name": "Split_to_indv_Jobs"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "f00f8194-1907-484d-8a86-4a7295360baa",
+              "leftValue": "={{ !$('Get_Seen_Jobs').all().map(i => i.json.reference).includes($json.reference) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        896,
+        64
+      ],
+      "id": "5127aac4-f93d-4a39-8a9d-579346db85cd",
+      "name": "If_seen_or_not"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "52CUKpje06EH5PJV",
+          "mode": "list",
+          "cachedResultName": "jobs_scraped",
+          "cachedResultUrl": "/projects/1FanCHtft8qeWeEp/datatables/52CUKpje06EH5PJV"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "reference": "={{ $json.reference }}"
+          },
+          "matchingColumns": [
+            "reference"
+          ],
+          "schema": [
+            {
+              "id": "reference",
+              "displayName": "reference",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1280,
+        160
+      ],
+      "id": "ea1c6d36-8693-4bfb-b8b5-d2cc5cbb266f",
+      "name": "Add_to_seen_jobs"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6175f797-32af-4fac-8ba6-c7c9f1e37edd",
+              "name": "reference",
+              "value": "={{ $json.reference }}",
+              "type": "string"
+            },
+            {
+              "id": "1d2d2a50-6577-4f37-ac66-eab7e640f164",
+              "name": "title",
+              "value": "={{ $json.name }}",
+              "type": "string"
+            },
+            {
+              "id": "3f977e1b-ddda-49e7-b9e8-996e62c043d5",
+              "name": "company",
+              "value": "={{ $json.organization.name }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1120,
+        -32
+      ],
+      "id": "32fc15b7-7bf8-4671-8463-4d7b80ac2128",
+      "name": "Keep_Job_Info"
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "destinationFieldName": "new_jobs",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        1344,
+        -32
+      ],
+      "id": "1c223d7f-014e-431d-8c7a-1bec00a13184",
+      "name": "Aggregate"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Score these jobs:\n{{ JSON.stringify($json.new_jobs) }}",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You are a job-matching assistant. You score job postings for one candidate, based on how well each role fits their background and goals.  ## Candidate CV  Alex Martin — Paris, France Goal: a permanent (CDI) role in AI operations, AI deployment, or strategy/operations in a tech company. Not looking for pure product management roles.  Experience - Operations & Strategy Associate, HealthTech startup (Paris), 2025–2026: mapped and improved internal processes across finance, sales and support; built n8n automations that cut manual reporting time; ran vendor and tool evaluations. - Technology Consultant, large consulting firm (Paris), 2024: built a forecasting proof of concept for a client's data team; presented results to the client's CTO. - Product Owner (apprenticeship), pharma company (Paris), 2023–2024: ran an agile team on a data platform; defined KPIs and governance for data owners. - Founder's Associate, early-stage startup (Delhi), 2021–2022: sales, client onboarding, investor and client decks, some coding in R.  Education - Master's in Management, Strategy & Technology, French business school - Bachelor's in Business Administration (Finance)  Skills Process mapping (BPMN), n8n, Claude Code, Mistral API, LLM basics (RAG, structured outputs), stakeholder management, KPI design. English fluent, French basic (A2).  ## How to score  Give each job a score from 1 to 10: - 9–10: Strong fit. Role is in AI ops, AI deployment, or strategy/operations in tech; matches the candidate's experience level (0–3 years); a CDI. - 7–8: Good fit. Most of the role matches; one gap (e.g. some product focus, or a sector the candidate hasn't worked in). - 4–6: Partial fit. Related skills, but the role's main focus is something else (e.g. pure product management, or too senior). - 1–3: Poor fit. Different field, internship, or clearly wrong level.  Score only from the information given (title and company). If the title is unclear, score conservatively and say so in the reason.  ## Output rules  - Return one result for every job in the input. Do not skip any. - Copy \"reference\", \"title\" and \"company\" exactly as given. - \"reason\" is one short sentence explaining the score. - Return only JSON in the required format. No extra text."
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        1536,
+        -32
+      ],
+      "id": "2ec7c77b-50ed-4811-b090-8c9f30e2e340",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "model": "mistral-small-latest",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatMistralCloud",
+      "typeVersion": 1,
+      "position": [
+        1536,
+        144
+      ],
+      "id": "0fedadaf-ac88-46e2-b9a7-a98ed16f9ce3",
+      "name": "Mistral Cloud Chat Model",
+      "credentials": {
+        "mistralCloudApi": {
+          "id": "9sS1ZEMni9CI2L0D",
+          "name": "Mistral Cloud account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"results\": [\n    { \"reference\": \"abc-123\", \"title\": \"Example title\", \"company\": \"Example company\", \"score\": 8, \"reason\": \"One short sentence\" }\n  ]\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        1664,
+        240
+      ],
+      "id": "eaee1d29-8ef3-4ac5-9348-81b980f31d38",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "output.results",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1.1,
+      "position": [
+        1824,
+        -32
+      ],
+      "id": "97422cf3-2d7b-4757-9c67-43d04a15bbcb",
+      "name": "Split_scored_jobs"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "bc4f8141-9973-4258-8362-f70e30662987",
+              "leftValue": "={{ $json.score }}",
+              "rightValue": 7,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.4,
+      "position": [
+        2048,
+        -32
+      ],
+      "id": "1d54264e-0fc4-4374-9496-6e171c8a41aa",
+      "name": "Filter"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.2,
+      "position": [
+        2272,
+        -32
+      ],
+      "id": "d63fd1e7-667e-4a3e-94b5-64631a368975",
+      "name": "Convert to File"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Start_Workflow": {
+      "main": [
+        [
+          {
+            "node": "Get_Seen_Jobs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get_Jobs_WTTJ": {
+      "main": [
+        [
+          {
+            "node": "Split_to_indv_Jobs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get_Seen_Jobs": {
+      "main": [
+        [
+          {
+            "node": "Get_Jobs_WTTJ",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split_to_indv_Jobs": {
+      "main": [
+        [
+          {
+            "node": "If_seen_or_not",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If_seen_or_not": {
+      "main": [
+        [
+          {
+            "node": "Keep_Job_Info",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Add_to_seen_jobs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Keep_Job_Info": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mistral Cloud Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Split_scored_jobs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split_scored_jobs": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "Convert to File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "23946a17-2faf-4365-86cc-511bf4e22a43",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "1dc669b4f7fecbf3bf51605a1a8d13834cd0024c3ef67ffc1ca0b4398ed05cad"
+  },
+  "nodeGroups": [],
+  "id": "k2q64XLsLsoUWYPT",
+  "tags": [
+    {
+      "updatedAt": "2026-12-08T12:02:56.324Z",
+      "createdAt": "2026-12-08T12:02:56.324Z",
+      "id": "KH0z5XnGOexLyKaE",
+      "name": "ai-ops-portfolio"
+    }
+  ]
+}

@@ -21,7 +21,7 @@ Each project starts from a real business problem, and its README covers:
 |---|---|---|
 | 0 | Environment Setup | Done |
 | 1 | [Daily news digest with AI summary](project-1-news-digest/README.md) | Done |
-| 2 | Job tracker with AI scoring | Planned |
+| 2 | [Job tracker with AI scoring](project-2-job-tracker/README.md) | Done |
 | 3 | Supplier invoice triage | Planned |
 | 4 | Knowledge assistant, built 3 ways | Planned |
 | 5 | Small internal tool, built with Claude Code | Planned |
