@@ -42,5 +42,5 @@ An n8n workflow reads the list of jobs it has already seen, fetches the latest m
 - Jobs are marked as seen before scoring, so if the Mistral call fails, those jobs are never scored
 - Runs manually; self-hosted n8n only runs while my laptop and Docker are on
 
-## Workflow screenshot
-(To be added)
+## Architecture diagram
+![Project 2 n8n workflow](architecture-diagram.png)
